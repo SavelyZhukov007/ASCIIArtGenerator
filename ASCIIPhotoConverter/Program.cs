@@ -45,7 +45,7 @@ internal static class Program
             if (options.Kind == InputKind.Camera)
                 return PreviewCamera(options, output);
 
-            Converter.ConvertFile(options);
+            Converter.ConvertFile(options, output);
             output.WriteLine($"Результат сохранён в файл {options.OutputPath}");
             if (options.Format is OutputFormat.Text or OutputFormat.ColorText or OutputFormat.Ansi)
             {

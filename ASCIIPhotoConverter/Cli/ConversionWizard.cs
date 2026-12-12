@@ -81,10 +81,20 @@ internal sealed class ConversionWizard(TextReader input, TextWriter output, Func
         {
             int mode = Choose("Способ преобразования", RenderModes, camera ? 1 : 0);
             args.AddRange(["-d", RenderFlags[mode]]);
-            if (camera || media)
-                args.AddRange(["--fps", ReadNumber(camera ? "Лимит FPS предпросмотра" : "Частота кадров результата", 1, 60, camera ? 30 : 15)]);
+            if (camera)
+                args.AddRange(["--fps", ReadNumber("Лимит FPS предпросмотра", 1, 60, 30)]);
+            if (media)
+            {
+                string fps = ReadNumber("Частота кадров результата", 1, 60, 0, "как у источника");
+                if (fps != "0")
+                    args.AddRange(["--fps", fps]);
+            }
             if (Choose("Настройки изображения", ["По умолчанию", "Настроить"], 0) == 1)
+            {
                 ReadImageSettings(args, mode, camera, batch);
+                if (media && Choose("Режим обработки видео", ["Сбалансированный", "Быстрый · задействовать доступные потоки"], 0) == 1)
+                    args.Add("--quick");
+            }
         }
 
         var defaults = CommandLine.Parse(args.ToArray());
@@ -200,11 +210,11 @@ internal sealed class ConversionWizard(TextReader input, TextWriter output, Func
             output.WriteLine($"  {i + 1}. {choices[i]}");
     }
 
-    private string ReadNumber(string label, int min, int max, int fallback)
+    private string ReadNumber(string label, int min, int max, int fallback, string? defaultLabel = null)
     {
         while (true)
         {
-            string value = Prompt($"{label} [{fallback}]").Trim();
+            string value = Prompt($"{label} [{defaultLabel ?? fallback.ToString()}]").Trim();
             if (value.Length == 0)
                 return fallback.ToString();
             if (int.TryParse(value, out int number) && number >= min && number <= max)

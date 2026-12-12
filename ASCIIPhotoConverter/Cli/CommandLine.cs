@@ -45,10 +45,12 @@ internal static class CommandLine
         var image = capture ? new ImageOptions(Scale: 1, Mode: RenderMode.Braille, Brightness: 8,
             Jobs: CameraQuality.DefaultJobs) : new ImageOptions();
         OutputFormat? selected = null;
-        bool color = false, fpsSelected = false, cameraSizeSelected = false, inTerminal = false, mono = false;
+        bool color = false, fpsSelected = false, cameraSizeSelected = false, inTerminal = false, mono = false, quick = false;
         int? quality = null;
         int fps = capture ? 30 : 15, cameraWidth = 1920, cameraHeight = 1080;
         string? preset = null;
+        FrameInterpolation? interpolation = null;
+        EncodingSpeed? speed = null;
 
         void SelectFormat(OutputFormat format)
         {
@@ -119,7 +121,26 @@ internal static class CommandLine
                     break;
                 case "--jobs": image = image with { Jobs = Number(1, 256) }; break;
                 case "--gpu": image = image with { Gpu = true }; break;
+                case "--quick": quick = true; break;
                 case "--fps": fps = Number(1, 60); fpsSelected = true; break;
+                case "--interpolate":
+                    interpolation = Value().ToLowerInvariant() switch
+                    {
+                        "auto" => FrameInterpolation.Auto,
+                        "motion" => FrameInterpolation.Motion,
+                        "duplicate" => FrameInterpolation.Duplicate,
+                        _ => throw new UsageException("Для --interpolate выберите auto, motion или duplicate.")
+                    };
+                    break;
+                case "--speed":
+                    speed = Value().ToLowerInvariant() switch
+                    {
+                        "fast" => EncodingSpeed.Fast,
+                        "balanced" => EncodingSpeed.Balanced,
+                        "quality" => EncodingSpeed.Quality,
+                        _ => throw new UsageException("Для --speed выберите fast, balanced или quality.")
+                    };
+                    break;
                 case "--quality": quality = Number(1, CameraQuality.Maximum); break;
                 case "--mono": mono = true; break;
                 case "--in-terminal": inTerminal = true; break;
@@ -176,6 +197,14 @@ internal static class CommandLine
         var format = selected ?? defaultFormat;
         if (capture && (format != OutputFormat.Ansi || output is not null))
             throw new UsageException("Веб-камера выводит ANSI в терминал.");
+        if (quick && kind != InputKind.Media)
+            throw new UsageException("--quick доступен при экспорте видео или GIF.");
+        if (quick)
+            image = image with { Jobs = Math.Clamp(Environment.ProcessorCount, 1, 256) };
+        if (interpolation.HasValue && kind != InputKind.Media)
+            throw new UsageException("--interpolate доступен при экспорте видео или GIF.");
+        if (speed.HasValue && (kind != InputKind.Media || format != OutputFormat.Video))
+            throw new UsageException("--speed доступен при экспорте MP4.");
         if (kind == InputKind.Media && format is not (OutputFormat.Video or OutputFormat.Gif))
             throw new UsageException("Для видео и GIF укажите --video или --gif.");
         if ((kind is InputKind.Still or InputKind.Batch) && (format is OutputFormat.Video or OutputFormat.Gif))
@@ -192,7 +221,8 @@ internal static class CommandLine
             Path.TrimEndingDirectorySeparator(Path.GetFullPath(output)), StringComparison.OrdinalIgnoreCase))
             throw new UsageException("Входной и выходной пути должны отличаться.");
 
-        return new ConversionOptions(input, output, format, image, kind, fps, cameraWidth, cameraHeight, inTerminal, quality ?? CameraQuality.Maximum);
+        return new ConversionOptions(input, output, format, image, kind, fps, cameraWidth, cameraHeight, inTerminal, quality ?? CameraQuality.Maximum, fpsSelected,
+            interpolation ?? FrameInterpolation.Auto, speed ?? (quick ? EncodingSpeed.Fast : EncodingSpeed.Balanced), quick);
     }
 
     private static ImageOptions Style(ImageOptions options, string palette, int foreground, int background) =>

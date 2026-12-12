@@ -11,7 +11,7 @@ namespace ASCIIPhotoConverter;
 
 internal static class Converter
 {
-    public static void ConvertFile(ConversionOptions options)
+    public static void ConvertFile(ConversionOptions options, TextWriter? progress = null)
     {
         if (options.Format != OutputFormat.Copy && !OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Для работы с изображениями требуется Windows.");
@@ -21,7 +21,7 @@ internal static class Converter
         try
         {
             if (options.Kind == InputKind.Media && OperatingSystem.IsWindows())
-                MediaConverter.WriteAnimation(options, temp);
+                MediaConverter.WriteAnimation(options, temp, progress);
             else
             {
                 using var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write);

@@ -53,6 +53,21 @@ public class CommandLineTests
         Assert.Throws<UsageException>(() => CommandLine.Parse(arguments.Split(' ')));
 
     [Fact]
+    public void VideoCanUseQuickModeWithExplicitFrameRateAndMotion()
+    {
+        var quick = CommandLine.Parse(["clip.mp4", "--quick", "--fps", "60", "--interpolate", "motion"]);
+        Assert.True(quick.Quick);
+        Assert.True(quick.FpsExplicit);
+        Assert.Equal(60, quick.Fps);
+        Assert.Equal(FrameInterpolation.Motion, quick.Interpolation);
+        Assert.Equal(EncodingSpeed.Fast, quick.Speed);
+        Assert.Equal(Math.Clamp(Environment.ProcessorCount, 1, 256), quick.Image.Jobs);
+
+        Assert.False(CommandLine.Parse(["clip.mp4"]).FpsExplicit);
+        Assert.Throws<UsageException>(() => CommandLine.Parse(["photo.png", "--quick"]));
+    }
+
+    [Fact]
     public void InteractiveInputPreservesSpacesAndLongOptionLists()
     {
         var folder = Directory.CreateTempSubdirectory("cli tests ");

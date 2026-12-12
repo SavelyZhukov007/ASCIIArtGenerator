@@ -3,6 +3,8 @@ namespace ASCIIPhotoConverter;
 internal enum OutputFormat { Text, ColorText, Html, Portrait, Copy, TextImage, Ansi, Svg, Video, Gif }
 internal enum RenderMode { Standard, FloydSteinberg, Bayer, Advanced, Super, Braille }
 internal enum InputKind { Still, Media, Batch, Camera }
+internal enum FrameInterpolation { Auto, Motion, Duplicate }
+internal enum EncodingSpeed { Fast, Balanced, Quality }
 
 internal sealed record ImageOptions(
     int Scale = 4,
@@ -22,4 +24,5 @@ internal sealed record ImageOptions(
 internal sealed record ConversionOptions(
     string InputPath, string OutputPath, OutputFormat Format, ImageOptions Image,
     InputKind Kind = InputKind.Still, int Fps = 15, int CameraWidth = 1920, int CameraHeight = 1080, bool InTerminal = false,
-    int Quality = Media.CameraQuality.Maximum);
+    int Quality = Media.CameraQuality.Maximum, bool FpsExplicit = false,
+    FrameInterpolation Interpolation = FrameInterpolation.Auto, EncodingSpeed Speed = EncodingSpeed.Balanced, bool Quick = false);
