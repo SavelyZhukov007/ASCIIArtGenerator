@@ -7,6 +7,7 @@ internal readonly record struct Cell(string Symbol, Pixel Color);
 
 internal sealed class AsciiArt
 {
+    private static readonly string[] BrailleSymbols = Enumerable.Range(0x2800, 256).Select(code => ((char)code).ToString()).ToArray();
     private static readonly int[,] BrailleBits = { { 1, 8 }, { 2, 16 }, { 4, 32 }, { 64, 128 } };
     private readonly PixelBuffer image;
     private readonly string[] palette;
@@ -57,7 +58,7 @@ internal sealed class AsciiArt
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = Options.Jobs };
         for (int start = 0; start < Height;)
         {
-            var rows = new Cell[Math.Min(Options.Jobs * 4, Height - start)][];
+            var rows = new Cell[Math.Min(Math.Max(64, Options.Jobs * 4), Height - start)][];
             Parallel.For(0, rows.Length, parallel, index => rows[index] = RenderRow(start + index, null));
             foreach (var row in rows)
                 yield return row;
@@ -107,9 +108,12 @@ internal sealed class AsciiArt
                     continue;
 
                 mask |= BrailleBits[dy, dx];
-                red += pixel.R;
-                green += pixel.G;
-                blue += pixel.B;
+                if (!Options.Foreground.HasValue)
+                {
+                    red += pixel.R;
+                    green += pixel.G;
+                    blue += pixel.B;
+                }
                 alpha += pixel.A;
                 dots++;
             }
@@ -118,6 +122,6 @@ internal sealed class AsciiArt
         if (dots == 0)
             return new Cell("⠀", new Pixel(0));
         int argb = (alpha / dots << 24) | (red / dots << 16) | (green / dots << 8) | blue / dots;
-        return new Cell(((char)(0x2800 + mask)).ToString(), new Pixel(argb));
+        return new Cell(BrailleSymbols[mask], new Pixel(argb));
     }
 }

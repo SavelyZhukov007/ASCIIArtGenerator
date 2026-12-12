@@ -37,7 +37,7 @@ Follow these steps to download and use *AsciiArtGenerator* with Visual Studio (V
    Install the .NET 8 SDK on Windows (download from [dotnet.microsoft.com](https://dotnet.microsoft.com)). In VS, press **Ctrl+Shift+B** (Build > Build Solution) to compile.
 
 4. **Run in Interactive Mode**:  
-   Press **F5** (Debug > Start Debugging) to run in interactive mode. Enter a file path (e.g., `C:\test.jpg` or `C:\input.txt`) and follow prompts for parameters (e.g., `-s 4`, `-d super`).
+   Press **F5** (Debug > Start Debugging) to run in interactive mode. Select an input type, then follow the prompts for the compatible output and processing options.
 
 5. **Run with Command-Line Arguments**:  
    In VS, go to **Project > Properties > Debug > Application arguments** > Add arguments (e.g., `"C:\test.jpg" -s 4 -d super -h`). Press **F5** to run. Outputs will be saved as specified (TXT/HTML/PNG).
@@ -55,7 +55,7 @@ Follow these steps to download and use *AsciiArtGenerator* with Visual Studio (V
    Установите .NET 8 SDK в Windows (скачать с [dotnet.microsoft.com](https://dotnet.microsoft.com)). Нажмите **Ctrl+Shift+B** (Build > Build Solution) для компиляции.
 
 4. **Запустите в интерактивном режиме**:  
-   Нажмите **F5** (Debug > Start Debugging) для запуска в интерактивном режиме. Введите путь к файлу (например, `C:\test.jpg` или `C:\input.txt`) и следуйте подсказкам для параметров (например, `-s 4`, `-d super`).
+   Нажмите **F5** (Debug > Start Debugging) для запуска в интерактивном режиме. Выберите тип источника и следуйте подсказкам по формату результата и обработке.
 
 5. **Запустите с аргументами командной строки**:  
    В VS: **Project > Properties > Debug > Application arguments** > Добавьте аргументы (например, `"C:\test.jpg" -s 4 -d super -h`). Нажмите **F5** для запуска. Результаты сохранятся в указанных форматах (TXT/HTML/PNG).
@@ -234,9 +234,9 @@ dotnet run --project ASCIIPhotoConverter -- "input.txt" -j -o "output.png"
 | `-u` | Цветной PNG-портрет с прозрачностью | Render a color PNG portrait with transparency |
 | `-j` | Преобразует TXT в PNG | Render a TXT file as PNG |
 
-Для JPG, JPEG, PNG, BMP, TIF и TIFF по умолчанию создаётся `ascii_имя.txt` рядом с оригиналом. В интерактивном режиме пути с пробелами и палитры заключайте в двойные кавычки. Пустая строка после ввода параметров запускает конвертацию. Режимы `-h` и `-u` взаимоисключающие. Оба уже включают цвет. Параметр `-p` заменяет и встроенную палитру `super`. В режиме `advanced` каждый блок 8×8 после масштабирования даёт один символ, неполные блоки по краям сохраняются.
+Для JPG, JPEG, PNG, BMP, TIF и TIFF по умолчанию создаётся `ascii_имя.txt` рядом с оригиналом. В пошаговом меню выбирайте варианты по номеру. Enter на шаге с подсказкой в квадратных скобках принимает значение по умолчанию. Путь с пробелами можно вводить целиком. Режимы `-h` и `-u` взаимоисключающие. Оба уже включают цвет. Параметр `-p` заменяет и встроенную палитру `super`. В режиме `advanced` каждый блок 8×8 после масштабирования даёт один символ, неполные блоки по краям сохраняются.
 
-For JPG, JPEG, PNG, BMP, TIF and TIFF the default output is `ascii_name.txt` next to the input. In interactive mode, double-quote paths with spaces and palettes. Submit a blank line to convert. Both `-h` and `-u` include color and are mutually exclusive. A custom palette overrides the built-in `super` palette. The `advanced` mode emits one character per scaled 8×8 block, including partial edge blocks.
+For JPG, JPEG, PNG, BMP, TIF and TIFF the default output is `ascii_name.txt` next to the input. In the interactive wizard, choose options by number and press Enter to use the displayed default. Both `-h` and `-u` include color and are mutually exclusive. A custom palette overrides the built-in `super` palette. The `advanced` mode emits one character per scaled 8×8 block, including partial edge blocks.
 
 Для TXT доступны только `-j` и `-o`. Без `-j` программа копирует исходные байты, сохраняя кодировку. Существующий результат заменяется после успешной записи. Коды возврата — `0` при успехе или выходе из меню, `1` при ошибке преобразования или ввода-вывода и `2` при ошибке параметров.
 
@@ -257,7 +257,7 @@ dotnet run --project ASCIIPhotoConverter -- "clip.mp4" --gpu --jobs 4
 
 - Видео, GIF, веб-камера и `--gpu` требуют актуальные [FFmpeg и FFprobe для Windows](https://ffmpeg.org/download.html#build-windows). Программа использует `ASCII_FFMPEG_DIR`, файлы рядом с приложением, папку `ASCIIPhotoConverter/.tools/ffmpeg` или `PATH` в этом порядке.
 - Видеофайлы по умолчанию преобразуются в MP4 (H.264 без звука), а GIF — в зацикленный GIF. `--video` и `--gif` позволяют выбрать любой из этих двух форматов для обоих типов входа. На выходе постоянная частота кадров, по умолчанию 15. `--fps` принимает от 1 до 60.
-- `--camera` автоматически выбирает первую камеру DirectShow и включает цветной Braille. Чтобы выбрать другую, укажите её имя из списка `--list-cameras`. Терминал с поддержкой ANSI обновляет изменившиеся участки не чаще 30 раз в секунду и подгоняет кадр при изменении окна. `--fps` меняет лимит вывода, `--camera-size ШxВ` задаёт пропорции сетки (по умолчанию 1280x720). При задержках предпросмотр пропускает устаревшие кадры. Остановка по Ctrl+C.
+- `--camera` автоматически выбирает первую камеру DirectShow и включает цветной Braille. Чтобы выбрать другую, укажите её имя из списка `--list-cameras`. Камера открывается в отдельном полноэкранном окне Windows Terminal с профилем ASCII Camera и шрифтом 4 pt. По умолчанию камера использует до 12 потоков обработки и максимальную детализацию. `--quality 1…10` меняет размер символов в отдельном окне и размер рабочей сетки, по умолчанию 10. `--mono` включает белые символы на чёрном фоне. Для просмотра в текущем окне используйте `--in-terminal`. Предпросмотр обновляет изменившиеся участки не чаще 30 раз в секунду и центрирует кадр при изменении окна. Windows Terminal с поддержкой DEC 2026 показывает обновление целиком после получения всех изменившихся участков. `--fps` меняет лимит вывода, `--camera-size ШxВ` задаёт целевой размер кадра (1920x1080 по умолчанию). Если камера не поддерживает запрошенный режим, DirectShow открывает доступный режим, а программа подгоняет его под сетку. При задержках предпросмотр пропускает устаревшие кадры. Остановка по Ctrl+C.
 - `--braille` (или `-d braille`) строит один символ по блоку 2×4 пикселя. `--auto-palette` растрирует символы выбранным шрифтом и сортирует их по площади закраски. С `-p` анализируются только указанные символы. `--font` задаёт имя шрифта для анализа, HTML, SVG и графического экспорта ASCII. Для TXT и ANSI шрифт выбирается в программе просмотра или терминале.
 - `--ansi` печатает цвет RGB в терминале и сохраняет файл `.ansi`. `--svg` сохраняет масштабируемый SVG с цветом и прозрачностью символов. Формат вывода выбирается флагом, отдельно от пути `-o`.
 - Для пакетной обработки передайте `--batch ПАПКА` или сам путь к существующей папке. Обрабатываются фотографии в ней, по умолчанию результаты идут в подпапку `ascii-output`. Имя результата включает исходное расширение, например `ascii_photo.jpg.svg`. Ошибка одного файла не прерывает обработку остальных, но даёт код выхода 1.

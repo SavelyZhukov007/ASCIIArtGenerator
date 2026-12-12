@@ -33,6 +33,9 @@ internal static class Program
                 return 0;
             }
 
+            if (args is ["--camera-session", var session] && OperatingSystem.IsWindows())
+                return PreviewCamera(CameraWindow.Decode(session), output);
+
             var options = args.Length == 0 ? Interactive.Read(input, output) : CommandLine.Parse(args);
             if (options is null)
                 return 0;
@@ -79,10 +82,20 @@ internal static class Program
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("Для DirectShow требуется Windows.");
+        if (!options.InTerminal)
+        {
+            CameraWindow.Open(options);
+            output.WriteLine("Камера открывается в отдельном окне Windows Terminal. Ctrl+C завершает предпросмотр.");
+            return 0;
+        }
         if (Console.IsOutputRedirected)
             throw new UsageException("Для предпросмотра откройте терминал с поддержкой ANSI.");
 
         using var terminal = TerminalMode.EnableAnsi();
+        // Console.Out сбрасывает маленький буфер при каждой записи. Для кадров нужен один сброс в конце.
+        using var bufferedOutput = ReferenceEquals(output, Console.Out)
+            ? new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false), 16 * 1024, leaveOpen: true)
+            : null;
         using var cancellation = new CancellationTokenSource();
         ConsoleCancelEventHandler handler = (_, args) =>
         {
@@ -92,7 +105,7 @@ internal static class Program
         Console.CancelKeyPress += handler;
         try
         {
-            CameraPreview.Run(options, output,
+            CameraPreview.Run(options, bufferedOutput ?? output,
                 () => (Math.Max(1, Console.WindowWidth - 1), Math.Max(1, Console.WindowHeight - 1)),
                 cancellation.Token).GetAwaiter().GetResult();
             return 0;

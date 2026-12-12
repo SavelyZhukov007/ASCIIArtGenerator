@@ -1,3 +1,5 @@
+using ASCIIPhotoConverter.Media;
+
 namespace ASCIIPhotoConverter.Cli;
 
 internal sealed class UsageException(string message) : Exception(message);
@@ -7,7 +9,7 @@ internal static class CommandLine
     public static bool IsPhoto(string path) => Extension(path) is
         ".jpg" or ".jpeg" or ".png" or ".bmp" or ".tiff" or ".tif";
 
-    private static bool IsMedia(string path) => Extension(path) is
+    public static bool IsMedia(string path) => Extension(path) is
         ".gif" or ".mp4" or ".mkv" or ".avi" or ".mov" or ".webm" or ".m4v" or ".wmv" or ".mpeg" or ".mpg";
 
     private static string Extension(string path) => Path.GetExtension(path).ToLowerInvariant();
@@ -41,10 +43,11 @@ internal static class CommandLine
         var kind = capture ? InputKind.Camera : batch ? InputKind.Batch : IsMedia(input) ? InputKind.Media : InputKind.Still;
         string? output = null;
         var image = capture ? new ImageOptions(Scale: 1, Mode: RenderMode.Braille, Brightness: 8,
-            Jobs: Math.Clamp(Environment.ProcessorCount / 2, 1, 4)) : new ImageOptions();
+            Jobs: CameraQuality.DefaultJobs) : new ImageOptions();
         OutputFormat? selected = null;
-        bool color = false, fpsSelected = false, cameraSizeSelected = false;
-        int fps = capture ? 30 : 15, cameraWidth = 1280, cameraHeight = 720;
+        bool color = false, fpsSelected = false, cameraSizeSelected = false, inTerminal = false, mono = false;
+        int? quality = null;
+        int fps = capture ? 30 : 15, cameraWidth = 1920, cameraHeight = 1080;
         string? preset = null;
 
         void SelectFormat(OutputFormat format)
@@ -117,6 +120,9 @@ internal static class CommandLine
                 case "--jobs": image = image with { Jobs = Number(1, 256) }; break;
                 case "--gpu": image = image with { Gpu = true }; break;
                 case "--fps": fps = Number(1, 60); fpsSelected = true; break;
+                case "--quality": quality = Number(1, CameraQuality.Maximum); break;
+                case "--mono": mono = true; break;
+                case "--in-terminal": inTerminal = true; break;
                 case "--camera-size":
                     string[] size = Value().Split('x', 'X');
                     if (size.Length != 2 || !int.TryParse(size[0], out cameraWidth) ||
@@ -152,6 +158,12 @@ internal static class CommandLine
 
         if (fpsSelected && kind is not (InputKind.Camera or InputKind.Media))
             throw new UsageException("--fps доступен для видео, GIF и веб-камеры.");
+        if (!capture && (quality.HasValue || mono))
+            throw new UsageException("--quality и --mono доступны для веб-камеры.");
+        if (mono)
+            image = image with { Foreground = 0xFFFFFF, Background = 0 };
+        if (inTerminal && !capture)
+            throw new UsageException("--in-terminal доступен для веб-камеры.");
         if (cameraSizeSelected && !capture)
             throw new UsageException("--camera-size доступен для веб-камеры.");
 
@@ -180,7 +192,7 @@ internal static class CommandLine
             Path.TrimEndingDirectorySeparator(Path.GetFullPath(output)), StringComparison.OrdinalIgnoreCase))
             throw new UsageException("Входной и выходной пути должны отличаться.");
 
-        return new ConversionOptions(input, output, format, image, kind, fps, cameraWidth, cameraHeight);
+        return new ConversionOptions(input, output, format, image, kind, fps, cameraWidth, cameraHeight, inTerminal, quality ?? CameraQuality.Maximum);
     }
 
     private static ImageOptions Style(ImageOptions options, string palette, int foreground, int background) =>

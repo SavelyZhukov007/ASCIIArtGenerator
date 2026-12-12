@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Runtime.Versioning;
 using System.Text.Json;
 using ASCIIPhotoConverter.Export;
@@ -85,25 +86,62 @@ internal static class MediaConverter
         return new AsciiArt(pixels, options.Image, options.Format);
     }
 
-    internal static IEnumerable<PixelBuffer> ReadFrames(ConversionOptions options, bool singleFrame, CancellationToken cancellation)
+    internal static IEnumerable<PixelBuffer> ReadCameraFrames(ConversionOptions options, ArrayPool<int> pool,
+        CancellationToken cancellation)
+    {
+        using (var preferred = ReadFrames(options, false, cancellation, pool, requestCameraSize: true).GetEnumerator())
+        {
+            bool started;
+            try
+            {
+                started = preferred.MoveNext();
+            }
+            catch (InvalidDataException)
+            {
+                // DirectShow может отклонить размер, который отсутствует среди режимов камеры.
+                started = false;
+            }
+            if (started)
+            {
+                do
+                    yield return preferred.Current;
+                while (preferred.MoveNext());
+                yield break;
+            }
+        }
+
+        foreach (var frame in ReadFrames(options, false, cancellation, pool))
+            yield return frame;
+    }
+
+    private static IEnumerable<PixelBuffer> ReadFrames(ConversionOptions options, bool singleFrame,
+        CancellationToken cancellation, ArrayPool<int>? pool = null, bool requestCameraSize = false)
     {
         bool camera = options.Kind == InputKind.Camera;
         var (sourceWidth, sourceHeight) = camera ? (options.CameraWidth, options.CameraHeight) : ProbeSize(options.InputPath);
-        var (width, height) = camera ? (sourceWidth, sourceHeight) : PixelBuffer.ScaledSize(sourceWidth, sourceHeight, options.Image);
+        var (width, height) = camera ? CameraQuality.FrameSize(options) : PixelBuffer.ScaledSize(sourceWidth, sourceHeight, options.Image);
         var frame = new byte[checked(width * height * 4)];
         var parameters = new List<string> { "-hide_banner", "-loglevel", "error", "-nostdin", "-filter_threads", "1" };
         if (options.Image.Gpu)
             parameters.AddRange(["-init_hw_device", "vulkan=ascii", "-filter_hw_device", "ascii"]);
 
         if (camera)
-            parameters.AddRange(["-f", "dshow", "-rtbufsize", "8M", "-i", $"video={options.InputPath}"]);
+        {
+            int bufferSize = Math.Max(8 * 1024 * 1024, checked(sourceWidth * sourceHeight * 4));
+            parameters.AddRange(["-f", "dshow", "-rtbufsize", $"{bufferSize}"]);
+            if (requestCameraSize)
+                parameters.AddRange(["-video_size", $"{sourceWidth}x{sourceHeight}", "-framerate", $"{options.Fps}"]);
+            parameters.AddRange(["-i", $"video={options.InputPath}"]);
+        }
         else
             parameters.AddRange(["-i", Path.GetFullPath(options.InputPath)]);
 
         string filter = singleFrame || camera ? "" : $"fps={options.Fps}:round=up,";
         filter += options.Image.Gpu
             ? $"format=bgra,hwupload,scale_vulkan=w={width}:h={height},hwdownload,format=bgra"
-            : $"scale={width}:{height}:flags=bicubic,format=bgra";
+            : camera
+                ? $"format=bgra,scale={width}:{height}:flags=bicubic:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
+                : $"scale={width}:{height}:flags=bicubic,format=bgra";
         parameters.AddRange(["-map", "0:v:0", "-vf", filter, "-an", "-sn", "-dn"]);
         if (camera)
             parameters.AddRange(["-fps_mode", "passthrough"]);
@@ -124,7 +162,7 @@ internal static class MediaConverter
                 decoder.Complete();
                 throw new InvalidDataException("FFmpeg вернул неполный кадр.");
             }
-            var pixels = PixelBuffer.FromBgra(width, height, frame);
+            var pixels = PixelBuffer.FromBgra(width, height, frame, pool?.Rent(frame.Length / 4));
             if (singleFrame)
                 decoder.Complete();
             yield return pixels;

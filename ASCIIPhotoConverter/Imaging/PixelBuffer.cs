@@ -42,9 +42,9 @@ internal sealed class PixelBuffer(int width, int height, int[] pixels)
     public static (int Width, int Height) ScaledSize(int width, int height, ImageOptions options) =>
         (Math.Max(1, width / options.Scale), Math.Max(1, height / options.Scale / (options.Mode == RenderMode.Braille ? 1 : 2)));
 
-    public static PixelBuffer FromBgra(int width, int height, byte[] bytes)
+    public static PixelBuffer FromBgra(int width, int height, byte[] bytes, int[]? storage = null)
     {
-        var pixels = new int[checked(width * height)];
+        var pixels = storage ?? new int[checked(width * height)];
         Buffer.BlockCopy(bytes, 0, pixels, 0, bytes.Length);
         return new PixelBuffer(width, height, pixels);
     }
@@ -81,15 +81,20 @@ internal sealed class PixelBuffer(int width, int height, int[] pixels)
         return new PixelBuffer(width, height, data);
     }
 
-    public PixelBuffer Resize(int width, int height)
-    {
-        if (width == Width && height == Height)
-            return new PixelBuffer(width, height, (int[])pixels.Clone());
+    internal void ReturnTo(System.Buffers.ArrayPool<int> pool) => pool.Return(pixels);
 
-        var output = new int[checked(width * height)];
+    public PixelBuffer Resize(int width, int height, int[]? storage = null, int jobs = 1)
+    {
+        var output = storage ?? new int[checked(width * height)];
+        if (width == Width && height == Height)
+        {
+            Array.Copy(pixels, output, checked(width * height));
+            return new PixelBuffer(width, height, output);
+        }
+
         var columns = Samples(Width, width);
         var rows = Samples(Height, height);
-        for (int y = 0; y < height; y++)
+        void ResizeRow(int y)
         {
             var (top, bottom, vertical) = rows[y];
             for (int x = 0; x < width; x++)
@@ -100,6 +105,11 @@ internal sealed class PixelBuffer(int width, int height, int[] pixels)
                 output[y * width + x] = Mix(upper, lower, vertical);
             }
         }
+        if (jobs > 1 && output.Length >= 65_536 && height > 1)
+            Parallel.For(0, height, new ParallelOptions { MaxDegreeOfParallelism = jobs }, ResizeRow);
+        else
+            for (int y = 0; y < height; y++)
+                ResizeRow(y);
         return new PixelBuffer(width, height, output);
     }
 

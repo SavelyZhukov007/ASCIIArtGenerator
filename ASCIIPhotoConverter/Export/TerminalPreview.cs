@@ -5,16 +5,24 @@ namespace ASCIIPhotoConverter.Export;
 
 internal sealed class TerminalPreview(TextWriter output)
 {
+    internal const string BeginUpdate = "\u001b[?2026h";
+    internal const string EndUpdate = "\u001b[?2026l";
     private readonly StringBuilder update = new();
     private Cell[][] previous = [];
     private int? background;
+    private (int Width, int Height) viewport;
 
-    public void Draw(AsciiArt art)
+    public void Draw(AsciiArt art, (int Width, int Height) size = default)
     {
         var next = art.Rows().ToArray();
         int fill = art.Options.Background ?? 0;
-        bool geometryChanged = next.Length != previous.Length || next[0].Length != previous[0].Length || fill != background;
+        bool compactColors = (long)art.Width * art.Height >= 16_000 && art.Options.Foreground is null;
+        bool geometryChanged = size != viewport || next.Length != previous.Length ||
+            next[0].Length != previous[0].Length || fill != background;
+        int left = Math.Max(0, (size.Width - art.Width) / 2);
+        int top = Math.Max(0, (size.Height - art.Height) / 2);
         update.Clear();
+        update.Append(BeginUpdate);
         if (geometryChanged)
         {
             update.Append("\u001b[0m\u001b[2J");
@@ -50,7 +58,7 @@ internal sealed class TerminalPreview(TextWriter output)
                             end = candidate + 1;
                 }
 
-                update.Append("\u001b[").Append(y + 1).Append(';').Append(x + 1).Append('H');
+                update.Append("\u001b[").Append(top + y + 1).Append(';').Append(left + x + 1).Append('H');
                 for (; x < end; x++)
                 {
                     Cell cell = row[x];
@@ -60,6 +68,8 @@ internal sealed class TerminalPreview(TextWriter output)
                         continue;
                     }
                     int rgb = cell.Color.Argb & 0xFFFFFF;
+                    if (compactColors)
+                        rgb = CompressColor(rgb, lastColor);
                     if (rgb != lastColor)
                     {
                         AppendColor(38, rgb);
@@ -70,13 +80,32 @@ internal sealed class TerminalPreview(TextWriter output)
             }
         }
 
-        if (update.Length > 0)
+        if (update.Length > BeginUpdate.Length)
         {
-            output.Write(update.ToString());
+            update.Append(EndUpdate);
+            foreach (var chunk in update.GetChunks())
+                output.Write(chunk.Span);
             output.Flush();
         }
+        viewport = size;
         background = fill;
         previous = next;
+    }
+
+    private static int CompressColor(int rgb, int previous)
+    {
+        int red = rgb >> 16, green = (rgb >> 8) & 255, blue = rgb & 255;
+        // Соседние оттенки используют одну ANSI-команду, пока разница мала по каждому каналу.
+        if (previous >= 0 && Math.Abs(red - (previous >> 16)) <= 8 &&
+            Math.Abs(green - ((previous >> 8) & 255)) <= 8 && Math.Abs(blue - (previous & 255)) <= 8)
+            return previous;
+        return Quantize(red) << 16 | Quantize(green) << 8 | Quantize(blue);
+    }
+
+    private static int Quantize(int channel)
+    {
+        int level = (channel * 31 + 127) / 255;
+        return (level << 3) | (level >> 2);
     }
 
     private static bool IsBlank(Cell cell) => cell.Color.A == 0 || cell.Symbol is " " or "⠀";

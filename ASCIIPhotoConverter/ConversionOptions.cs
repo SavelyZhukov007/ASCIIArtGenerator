@@ -21,4 +21,5 @@ internal sealed record ImageOptions(
 
 internal sealed record ConversionOptions(
     string InputPath, string OutputPath, OutputFormat Format, ImageOptions Image,
-    InputKind Kind = InputKind.Still, int Fps = 15, int CameraWidth = 640, int CameraHeight = 480);
+    InputKind Kind = InputKind.Still, int Fps = 15, int CameraWidth = 1920, int CameraHeight = 1080, bool InTerminal = false,
+    int Quality = Media.CameraQuality.Maximum);
