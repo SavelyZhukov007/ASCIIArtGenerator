@@ -25,7 +25,7 @@ ASCII art is a visual representation of images using text characters, originatin
 ## Quick Start Guide for Visual Studio / Быстрый старт для Visual Studio
 
 **English**:  
-Follow these steps to download and use *AsciiArtGenerator* with Visual Studio (VS 2022 recommended, .NET 6.0+ required).
+Follow these steps to download and use *AsciiArtGenerator* with Visual Studio (VS 2022 recommended, Windows and .NET 8 SDK required).
 
 1. **Clone the Repository**:  
    Open Visual Studio > **File > Clone Repository** > Enter `https://github.com/SavelyZhukov007/ASCIIArtGenerator.git` > Choose a local path (e.g., `C:\Projects\ASCIIArtGenerator`) > Clone.
@@ -34,7 +34,7 @@ Follow these steps to download and use *AsciiArtGenerator* with Visual Studio (V
    In VS, go to **File > Open > Project/Solution** > Navigate to the cloned folder and select the `.csproj` or `.sln` file > Open.
 
 3. **Build the Project**:  
-   Ensure .NET 6.0+ is installed (download from [dotnet.microsoft.com](https://dotnet.microsoft.com)). In VS, press **Ctrl+Shift+B** (Build > Build Solution) to compile.
+   Install the .NET 8 SDK on Windows (download from [dotnet.microsoft.com](https://dotnet.microsoft.com)). In VS, press **Ctrl+Shift+B** (Build > Build Solution) to compile.
 
 4. **Run in Interactive Mode**:  
    Press **F5** (Debug > Start Debugging) to run in interactive mode. Enter a file path (e.g., `C:\test.jpg` or `C:\input.txt`) and follow prompts for parameters (e.g., `-s 4`, `-d super`).
@@ -43,7 +43,7 @@ Follow these steps to download and use *AsciiArtGenerator* with Visual Studio (V
    In VS, go to **Project > Properties > Debug > Application arguments** > Add arguments (e.g., `"C:\test.jpg" -s 4 -d super -h`). Press **F5** to run. Outputs will be saved as specified (TXT/HTML/PNG).
 
 **Русский**:  
-Следуйте этим шагам, чтобы скачать и использовать *AsciiArtGenerator* в Visual Studio (рекомендуется VS 2022, требуется .NET 6.0+).
+Следуйте этим шагам, чтобы скачать и использовать *AsciiArtGenerator* в Visual Studio (рекомендуется VS 2022, требуются Windows и .NET 8 SDK).
 
 1. **Клонируйте репозиторий**:  
    Откройте Visual Studio > **File > Clone Repository** > Введите `https://github.com/SavelyZhukov007/ASCIIArtGenerator.git` > Выберите локальную папку (например, `C:\Projects\ASCIIArtGenerator`) > Клонировать.
@@ -52,7 +52,7 @@ Follow these steps to download and use *AsciiArtGenerator* with Visual Studio (V
    В VS: **File > Open > Project/Solution** > Перейдите в папку клона, выберите файл `.csproj` или `.sln` > Открыть.
 
 3. **Соберите проект**:  
-   Убедитесь, что установлен .NET 6.0+ (скачать с [dotnet.microsoft.com](https://dotnet.microsoft.com)). Нажмите **Ctrl+Shift+B** (Build > Build Solution) для компиляции.
+   Установите .NET 8 SDK в Windows (скачать с [dotnet.microsoft.com](https://dotnet.microsoft.com)). Нажмите **Ctrl+Shift+B** (Build > Build Solution) для компиляции.
 
 4. **Запустите в интерактивном режиме**:  
    Нажмите **F5** (Debug > Start Debugging) для запуска в интерактивном режиме. Введите путь к файлу (например, `C:\test.jpg` или `C:\input.txt`) и следуйте подсказкам для параметров (например, `-s 4`, `-d super`).
@@ -134,7 +134,7 @@ This preserves tonal transitions. Details: [Floyd–Steinberg dithering - Wikipe
  3 11  1  9
 15  7 13  5
 ```  
-Матрица масштабируется (делится на 16) и повторяется по изображению. Для пикселя (x, y) порог `t = матрица[x % 4, y % 4] / 16`. Если яркость > t, выбирается светлый символ, иначе — темный. Это создает узор точек, уменьшающий артефакты. Матрица формируется рекурсивно для размеров 2^n. Подробности: [Ordered dithering - Wikipedia](https://en.wikipedia.org/wiki/Ordered_dithering).
+Порог в позиции (x, y) равен `(матрица[y % 4, x % 4] + 0.5) / 16`. Если нормализованная яркость выше порога, выбирается светлый символ. Центры интервалов гарантируют, что чисто белый фон останется белым. Подробности: [Ordered dithering - Wikipedia](https://en.wikipedia.org/wiki/Ordered_dithering).
 
 **English**:  
 Bayer dithering uses a 4x4 threshold matrix:  
@@ -144,7 +144,7 @@ Bayer dithering uses a 4x4 threshold matrix:
  3 11  1  9
 15  7 13  5
 ```  
-The matrix is scaled (divided by 16) and tiled across the image. For pixel (x, y), threshold `t = matrix[x % 4, y % 4] / 16`. If brightness > t, a light character is chosen; else, dark. This creates a dotted pattern, reducing artifacts. The matrix is recursively constructed for 2^n sizes. Details: [Ordered dithering - Wikipedia](https://en.wikipedia.org/wiki/Ordered_dithering).
+The threshold at (x, y) is `(matrix[y % 4, x % 4] + 0.5) / 16`. A normalized value above the threshold selects the light symbol. Using interval midpoints keeps pure white and black uniform. Details: [Ordered dithering - Wikipedia](https://en.wikipedia.org/wiki/Ordered_dithering).
 
 ### Продвинутый режим / Advanced Pattern-Matching
 
@@ -165,10 +165,10 @@ This enhances detail for structured images. Study: [Pattern Matching in Computer
 ### Супер-режим с Unicode / Super Mode with Unicode
 
 **Русский**:  
-Супер-режим использует расширенную палитру Unicode-символов (например, █, ▒), отсортированных по визуальной плотности. Яркость пикселя отображается на индекс символа, что дает более плавные градиенты. Подробности о Unicode: [Unicode - Wikipedia](https://en.wikipedia.org/wiki/Unicode).
+Супер-режим использует расширенную палитру Unicode-символов (например, █, ▒), в исходном порядке палитры. Яркость пикселя отображается на индекс символа, что дает более плавные градиенты. Подробности о Unicode: [Unicode - Wikipedia](https://en.wikipedia.org/wiki/Unicode).
 
 **English**:  
-Super mode uses an extended Unicode character palette (e.g., █, ▒), sorted by visual density. Pixel brightness maps to a character index, providing smoother gradients. Details on Unicode: [Unicode - Wikipedia](https://en.wikipedia.org/wiki/Unicode).
+Super mode uses an extended Unicode character palette (e.g., █, ▒), in the original palette order. Pixel brightness maps to a character index, providing smoother gradients. Details on Unicode: [Unicode - Wikipedia](https://en.wikipedia.org/wiki/Unicode).
 
 ### Настройка изображения / Image Adjustments
 
@@ -204,293 +204,83 @@ This mode creates a PNG image where each pixel is replaced by a Unicode characte
 
 ---
 
-## Реализация / Implementation
+## Сборка и запуск / Build and run
 
-**Русский**:  
-Проект использует библиотеку System.Drawing для обработки изображений и текста. Код организован в классе `AsciiArtGenerator`, где каждый метод выполняет отдельную задачу, включая обработку аргументов, преобразование изображений и текста, и применение фильтров.
+Для графических операций нужна Windows с .NET 8 и System.Drawing.Common. Команды запускайте из папки с `ASCIIPhotoConverter.sln`. Без параметров откроется интерактивный режим.
 
-**English**:  
-The project uses the System.Drawing library for image and text processing. Code is organized in the `AsciiArtGenerator` class, with methods handling specific tasks, including argument parsing, image and text conversion, and filter application.
+Graphics operations require Windows with .NET 8 and System.Drawing.Common. Run these commands from the solution directory. Omit arguments for interactive mode.
 
----
-
-## Требования / Requirements
-
-**Русский**:  
-- .NET 6.0 или выше.  
-- Visual Studio, VS Code с C# расширением или Rider.  
-- Поддерживаемые форматы: JPG, PNG, BMP, TIFF (для изображений); TXT (для текста).  
-
-**English**:  
-- .NET 6.0 or higher.  
-- Visual Studio, VS Code with C# extension, or Rider.  
-- Supported formats: JPG, PNG, BMP, TIFF (for images); TXT (for text).  
-
----
-
-## Установка / Installation
-
-**Русский**:  
-1. Клонируйте репозиторий:  
-   ```
-   git clone https://github.com/SavelyZhukov007/ascii-art-generator.git
-   ```  
-2. Скомпилируйте и запустите:  
-   ```
-   dotnet run
-   ```
-
-**English**:  
-1. Clone the repository:  
-   ```
-   git clone https://github.com/SavelyZhukov007/ascii-art-generator.git
-   ```  
-2. Build and run:  
-   ```
-   dotnet run
-   ```
-
----
-
-## Использование / Usage
-
-**Русский**:  
-Программа работает в двух режимах: интерактивном (без аргументов) или через командную строку.  
-
-**Для изображений**:  
-- `-s <число>`: масштаб (по умолчанию 4).  
-- `-o <путь>`: путь для сохранения результата.  
-- `-p <строка>`: кастомная палитра символов (например, `-p "#*o. "`).  
-- `-c`: включить цветной режим.  
-- `-d <тип>`: дизеринг (floyd-steinberg, bayer, advanced, super).  
-- `-b <число>`: яркость (-100 до 100).  
-- `-k <число>`: контраст (-100 до 100).  
-- `-i`: инвертировать цвета.  
-- `-q`: применить фильтр резкости.  
-- `-h`: экспорт в HTML.  
-- `-u`: создать полноцветный символьный портрет (PNG).  
-
-**Для текстовых файлов**:  
-- `-j`: преобразовать текст в изображение (PNG).  
-- `-o <путь>`: путь для сохранения результата.  
-
-Пример для изображения:  
-```
-dotnet run "photo.jpg" -s 4 -d super -h
+```powershell
+dotnet build ASCIIPhotoConverter.sln -c Release
+dotnet test ASCIIPhotoConverter.sln -c Release
+dotnet run --project ASCIIPhotoConverter -- --help
+dotnet run --project ASCIIPhotoConverter
+dotnet run --project ASCIIPhotoConverter -- "photo.jpg" -s 4 -d super -h
+dotnet run --project ASCIIPhotoConverter -- "input.txt" -j -o "output.png"
 ```
 
-Пример для текста:  
+## Параметры / Options
+
+| Параметр | Назначение | Effect |
+| --- | --- | --- |
+| `-s N` | Делит ширину на N, высоту на 2N. По умолчанию N = 4, минимум 1 | Divide width by N and height by 2N. Default 4, minimum 1 |
+| `-o "путь"` | Сохраняет по указанному пути. Расширение само по себе не меняет формат | Set the output path. The extension alone does not select a format |
+| `-p " .o#"` | Палитра от светлого к тёмному. Пробелы значимы | Override the palette, light to dark. Spaces count |
+| `-d режим` | `floyd-steinberg`, `bayer`, `advanced` или `super` | Select a rendering algorithm for TXT, HTML or PNG |
+| `-b N`, `-k N` | Яркость и контраст от −100 до 100 | Brightness and contrast from −100 to 100 |
+| `-q`, `-i` | Повышение резкости и инверсия | Sharpen and invert |
+| `-c` | Цветной HTML-фрагмент в TXT | Write colored HTML spans to a TXT file |
+| `-h` | Полная цветная HTML-страница | Write a standalone color HTML page |
+| `-u` | Цветной PNG-портрет с прозрачностью | Render a color PNG portrait with transparency |
+| `-j` | Преобразует TXT в PNG | Render a TXT file as PNG |
+
+Для JPG, JPEG, PNG, BMP, TIF и TIFF по умолчанию создаётся `ascii_имя.txt` рядом с оригиналом. В интерактивном режиме пути с пробелами и палитры заключайте в двойные кавычки. Пустая строка после ввода параметров запускает конвертацию. Режимы `-h` и `-u` взаимоисключающие. Оба уже включают цвет. Параметр `-p` заменяет и встроенную палитру `super`. В режиме `advanced` каждый блок 8×8 после масштабирования даёт один символ, неполные блоки по краям сохраняются.
+
+For JPG, JPEG, PNG, BMP, TIF and TIFF the default output is `ascii_name.txt` next to the input. In interactive mode, double-quote paths with spaces and palettes. Submit a blank line to convert. Both `-h` and `-u` include color and are mutually exclusive. A custom palette overrides the built-in `super` palette. The `advanced` mode emits one character per scaled 8×8 block, including partial edge blocks.
+
+Для TXT доступны только `-j` и `-o`. Без `-j` программа копирует исходные байты, сохраняя кодировку. Существующий результат заменяется после успешной записи. Коды возврата — `0` при успехе или выходе из меню, `1` при ошибке преобразования или ввода-вывода и `2` при ошибке параметров.
+
+TXT accepts only `-j` and `-o`. Without `-j`, the file is copied byte for byte. Existing output is replaced after a successful write. Exit codes are `0` for success or interactive exit, `1` for conversion or I/O errors, and `2` for invalid command-line arguments.
+
+## Видео, веб-камера и дополнительные режимы / Video, webcam and extended modes
+
+```powershell
+dotnet run --project ASCIIPhotoConverter -- "clip.mp4" --video --braille --fps 24 -o "art.mp4"
+dotnet run --project ASCIIPhotoConverter -- "animation.gif" --gif --preset retro
+dotnet run --project ASCIIPhotoConverter -- --list-cameras
+dotnet run -c Release --project ASCIIPhotoConverter -- --camera
+dotnet run --project ASCIIPhotoConverter -- "photo.jpg" --ansi --preset cyberpunk
+dotnet run --project ASCIIPhotoConverter -- "photo.jpg" --svg --auto-palette --font Consolas
+dotnet run --project ASCIIPhotoConverter -- --batch "photos" --svg --jobs 4 -o "art"
+dotnet run --project ASCIIPhotoConverter -- "clip.mp4" --gpu --jobs 4
 ```
-dotnet run "input.txt" -j -o "output.png"
-```
 
-**English**:  
-The program operates in two modes: interactive (no arguments) or via command line.  
+- Видео, GIF, веб-камера и `--gpu` требуют актуальные [FFmpeg и FFprobe для Windows](https://ffmpeg.org/download.html#build-windows). Программа использует `ASCII_FFMPEG_DIR`, файлы рядом с приложением, папку `ASCIIPhotoConverter/.tools/ffmpeg` или `PATH` в этом порядке.
+- Видеофайлы по умолчанию преобразуются в MP4 (H.264 без звука), а GIF — в зацикленный GIF. `--video` и `--gif` позволяют выбрать любой из этих двух форматов для обоих типов входа. На выходе постоянная частота кадров, по умолчанию 15. `--fps` принимает от 1 до 60.
+- `--camera` автоматически выбирает первую камеру DirectShow и включает цветной Braille. Чтобы выбрать другую, укажите её имя из списка `--list-cameras`. Терминал с поддержкой ANSI обновляет изменившиеся участки не чаще 30 раз в секунду и подгоняет кадр при изменении окна. `--fps` меняет лимит вывода, `--camera-size ШxВ` задаёт пропорции сетки (по умолчанию 1280x720). При задержках предпросмотр пропускает устаревшие кадры. Остановка по Ctrl+C.
+- `--braille` (или `-d braille`) строит один символ по блоку 2×4 пикселя. `--auto-palette` растрирует символы выбранным шрифтом и сортирует их по площади закраски. С `-p` анализируются только указанные символы. `--font` задаёт имя шрифта для анализа, HTML, SVG и графического экспорта ASCII. Для TXT и ANSI шрифт выбирается в программе просмотра или терминале.
+- `--ansi` печатает цвет RGB в терминале и сохраняет файл `.ansi`. `--svg` сохраняет масштабируемый SVG с цветом и прозрачностью символов. Формат вывода выбирается флагом, отдельно от пути `-o`.
+- Для пакетной обработки передайте `--batch ПАПКА` или сам путь к существующей папке. Обрабатываются фотографии в ней, по умолчанию результаты идут в подпапку `ascii-output`. Имя результата включает исходное расширение, например `ascii_photo.jpg.svg`. Ошибка одного файла не прерывает обработку остальных, но даёт код выхода 1.
+- `--jobs N` (от 1 до 256, по умолчанию 1) распараллеливает обработку файлов в пакете, а при обработке одного изображения или кадра — независимые строки фильтрации и рендеринга. Дизеринг Флойда — Стейнберга обрабатывает символы последовательно из-за переноса ошибки между строками.
+- `--gpu` выполняет масштабирование на Vulkan. Нужен драйвер с поддержкой Vulkan и сборка FFmpeg с фильтром `scale_vulkan`, например [Gyan Full](https://www.gyan.dev/ffmpeg/builds/). Выбор символов и кодирование выходного видео выполняются на CPU. Если запуск GPU не удался, FFmpeg выводит причину.
+- `--preset matrix|retro|cyberpunk|minimal` задаёт палитру и цвета оформления. Цветовую схему можно увидеть в ANSI, HTML, SVG, PNG-портрете или анимации. `-p` заменяет символы пресета.
 
-**For images**:  
-- `-s <number>`: scale (default 4).  
-- `-o <path>`: path to save the result.  
-- `-p <string>`: custom character palette (e.g., `-p "#*o. "`).  
-- `-c`: enable color mode.  
-- `-d <type>`: dithering (floyd-steinberg, bayer, advanced, super).  
-- `-b <number>`: brightness (-100 to 100).  
-- `-k <number>`: contrast (-100 to 100).  
-- `-i`: invert colors.  
-- `-q`: apply sharpening filter.  
-- `-h`: export to HTML.  
-- `-u`: create full-color character portrait (PNG).  
+Video, GIF, webcam and Vulkan scaling require current Windows builds of FFmpeg and FFprobe on PATH or in `ASCII_FFMPEG_DIR`. The examples above show each entry point. MP4 output is silent, GIF output loops, and Ctrl+C closes the webcam preview. Use `--help` for the full list of flags.
 
-**For text files**:  
-- `-j`: convert text to image (PNG).  
-- `-o <path>`: path to save the result.  
+## Изучение кода / Code walkthrough
 
-Example for image:  
-```
-dotnet run "photo.jpg" -s 4 -d super -h
-```
-
-Example for text:  
-```
-dotnet run "input.txt" -j -o "output.png"
-```
-
----
-
-## Изучение кода для начинающих / Studying the Code for Beginners
-
-**Русский**:  
-Этот раздел подробно объясняет код, помогая новичкам разобраться в алгоритмах и C#. Читайте комментарии в исходном коде для контекста.
-
-**English**:  
-This section explains the code in detail, helping beginners understand algorithms and C#. Read source code comments for context.
-
-### Точка входа: метод `Main` / Entry Point: `Main` Method
-
-**Русский**:  
-Метод `Main` — начало программы. Он проверяет аргументы командной строки. Без аргументов запускается `StartInteractiveMode()`, запрашивающий путь к файлу и параметры. Изучите, как обрабатываются аргументы с помощью `args`.  
-Код:  
-```csharp
-public static void Main(string[] args)
-{
-    Console.OutputEncoding = Encoding.UTF8;
-    if (args.Length > 0)
-    {
-        ProcessArgs(args);
-    }
-    else
-    {
-        StartInteractiveMode();
-    }
-}
-```  
-Для понимания консольных приложений: [Console Applications in .NET](https://learn.microsoft.com/en-us/dotnet/core/tutorials/cli-console).
-
-**English**:  
-The `Main` method is the program’s entry point. It checks command-line arguments. Without args, it calls `StartInteractiveMode()`, prompting for file path and parameters. Study how `args` handles input.  
-Code:  
-```csharp
-public static void Main(string[] args)
-{
-    Console.OutputEncoding = Encoding.UTF8;
-    if (args.Length > 0)
-    {
-        ProcessArgs(args);
-    }
-    else
-    {
-        StartInteractiveMode();
-    }
-}
-```  
-For console apps: [Console Applications in .NET](https://learn.microsoft.com/en-us/dotnet/core/tutorials/cli-console).
-
-### Интерактивный режим: `StartInteractiveMode` / Interactive Mode: `StartInteractiveMode`
-
-**Русский**:  
-Метод запрашивает путь к файлу и определяет его тип (текст или изображение), затем предлагает параметры в зависимости от типа файла. Использует цикл для проверки существования файла и корректности ввода.  
-Алгоритм: Простой интерфейс CLI с динамическими опциями. Попробуйте добавить поддержку других форматов файлов (например, PDF).
-
-**English**:  
-This method prompts for a file path, determines its type (text or image), and offers parameters based on the file type. It uses a loop to validate file existence and input.  
-Algorithm: Simple CLI interface with dynamic options. Try adding support for other file formats (e.g., PDF).
-
-### Обработка параметров: `ProcessArgs` / Parameter Parsing: `ProcessArgs`
-
-**Русский**:  
-Метод разбирает флаги (`-s`, `-d`, `-j` и т.д.) в цикле с `switch`, определяет тип файла и вызывает соответствующую функцию (`ProcessImage` или `ProcessText`). Обратите внимание на обработку исключений (например, файл не найден).  
-Алгоритм: Парсинг аргументов — стандарт для CLI-утилит. Попробуйте добавить новый флаг, например, для изменения шрифта в текстовом рендеринге.
-
-**English**:  
-This method parses flags (`-s`, `-d`, `-j`, etc.) in a loop with `switch`, determines the file type, and calls the appropriate function (`ProcessImage` or `ProcessText`). Note exception handling (e.g., file not found).  
-Algorithm: Argument parsing, common in CLI tools. Try adding a new flag, e.g., for changing font in text rendering.
-
-### Базовое преобразование: `ConvertToAscii` / Core Conversion: `ConvertToAscii`
-
-**Русский**:  
-Самый простой метод преобразования изображения в ASCII. Перебирает пиксели, вычисляет яркость и сопоставляет с символом.  
-```csharp
-int brightness = (int)(0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B);
-int index = (int)(brightness / 255.0 * (asciiChars.Length - 1));
-```  
-Разберите: Формула яркости учитывает восприятие глазом. Попробуйте изменить веса (например, больше для красного).  
-Ресурс: [Turn any image into ASCII art! (Python)](https://www.youtube.com/watch?v=v_raWlX7tZY).
-
-**English**:  
-The simplest method for image-to-ASCII conversion. Loops over pixels, computes brightness, and maps to a character.  
-```csharp
-int brightness = (int)(0.299 * pixel.R + 0.587 * pixel.G + 0.114 * pixel.B);
-int index = (int)(brightness / 255.0 * (asciiChars.Length - 1));
-```  
-Dissect: Brightness formula reflects human perception. Try tweaking weights (e.g., more for red).  
-Resource: [Turn any image into ASCII art! (Python)](https://www.youtube.com/watch?v=v_raWlX7tZY).
-
-### Цветной ASCII: `ConvertToColorAscii` / Color ASCII: `ConvertToColorAscii`
-
-**Русский**:  
-Создает цветной ASCII-арт, добавляя HTML-теги `<span>` с цветами пикселей. Используется для HTML-вывода, так как консольный цвет ограничен.  
-Попробуйте добавить поддержку ANSI-кодов для консоли.
-
-**English**:  
-Creates color ASCII art by adding HTML `<span>` tags with pixel colors. Used for HTML output since console color support is limited.  
-Try adding ANSI code support for console output.
-
-### Дизеринг Флойд-Стейнберга: `ConvertToAsciiWithFloydSteinbergDithering` / Floyd-Steinberg Dithering: `ConvertToAsciiWithFloydSteinbergDithering`
-
-**Русский**:  
-Клонирует изображение, квантует пиксели (0 или 255), распределяет ошибку через `SpreadError`. Коэффициенты (7/16 и т.д.) оптимизированы для шахматного узора.  
-Добавьте `Console.WriteLine` для отображения ошибок.  
-Ресурс: [Floyd-Steinberg Python example (Reddit)](https://www.reddit.com/r/Python/comments/saovu3/made_a_program_to_turn_images_into_ascii_art/).
-
-**English**:  
-Clones the image, quantizes pixels (0 or 255), distributes error via `SpreadError`. Coefficients (7/16, etc.) optimize for checkerboard patterns.  
-Add `Console.WriteLine` to visualize errors.  
-Resource: [Floyd-Steinberg Python example (Reddit)](https://www.reddit.com/r/Python/comments/saovu3/made_a_program_to_turn_images_into_ascii_art/).
-
-### Дизеринг Байера: `ConvertToAsciiWithBayerDithering` / Bayer Dithering: `ConvertToAsciiWithBayerDithering`
-
-**Русский**:  
-Применяет матрицу 4x4, сравнивает яркость с порогом. Бинарное отображение (первый или последний символ). Попробуйте создать матрицу 8x8 рекурсивно.  
-Математика: Пороги создают "синий шум", уменьшающий артефакты.
-
-**English**:  
-Applies a 4x4 matrix, compares brightness to threshold. Binary mapping (first or last char). Try generating an 8x8 matrix recursively.  
-Math: Thresholds create blue noise, reducing artifacts.
-
-### Продвинутый режим: `ConvertToAdvancedAscii` / Advanced Mode: `ConvertToAdvancedAscii`
-
-**Русский**:  
-Создает шаблоны символов через GDI+, сравнивает с блоками изображения.  
-`GenerateCharPattern`: рендерит символ в 8x8 bitmap.  
-`CalculatePatternDifference`: вычисляет среднеквадратичную разницу.  
-Похоже на сопоставление шаблонов в компьютерном зрении. Изучите: [Pattern Matching in Computer Vision](https://en.wikipedia.org/wiki/Template_matching).
-
-**English**:  
-Generates char patterns via GDI+, matches to image blocks.  
-`GenerateCharPattern`: renders char to 8x8 bitmap.  
-`CalculatePatternDifference`: computes mean squared difference.  
-Resembles template matching in computer vision. Study: [Pattern Matching in Computer Vision](https://en.wikipedia.org/wiki/Template_matching).
-
-### Супер-режим: `ConvertToSuperAscii` / Super Mode: `ConvertToSuperAscii`
-
-**Русский**:  
-Использует Unicode-палитру из `GetSuperAsciiCharacters`. Плотность символов (например, █ vs. .) определяет градиенты. Тестируйте в UTF-8 терминалах.
-
-**English**:  
-Uses Unicode palette from `GetSuperAsciiCharacters`. Character density (e.g., █ vs. .) defines gradients. Test in UTF-8 terminals.
-
-### Полноцветный портрет: `ConvertToUniversalImage` / Full-Color Portrait: `ConvertToUniversalImage`
-
-**Русский**:  
-Создает PNG, заменяя пиксели цветными Unicode-символами. Учитывает прозрачность, используя шрифт Courier New. Попробуйте изменить размер шрифта для детализации.
-
-**English**:  
-Creates a PNG by replacing pixels with colored Unicode characters. Considers transparency, using Courier New font. Try changing font size for detail.
-
-### Преобразование текста в изображение: `ConvertTextToImage` / Text-to-Image Conversion: `ConvertTextToImage`
-
-**Русский**:  
-Рендерит текст из файла в PNG, используя белый фон и черный шрифт Courier New. Размер изображения вычисляется по длине строк и высоте шрифта.  
-Попробуйте добавить поддержку цветного текста.
-
-**English**:  
-Renders text from a file to PNG, using a white background and black Courier New font. Image size is computed from line length and font height.  
-Try adding support for colored text.
-
-### Настройки изображения: `AdjustImage`, `InvertImageColors`, `EnhanceImageQuality` / Image Adjustments: `AdjustImage`, `InvertImageColors`, `EnhanceImageQuality`
-
-**Русский**:  
-`AdjustImage` изменяет яркость/контраст, `InvertImageColors` инвертирует цвета, `EnhanceImageQuality` применяет фильтр резкости с ядром свертки. Похоже на линейную коррекцию гаммы. Попробуйте добавить нелинейную гамма-коррекцию.
-
-**English**:  
-`AdjustImage` tweaks brightness/contrast, `InvertImageColors` flips colors, `EnhanceImageQuality` applies a sharpening filter with a convolution kernel. Similar to linear gamma correction. Try adding nonlinear gamma correction.
-
-### HTML-вывод: `GenerateHtml` / HTML Export: `GenerateHtml`
-
-**Русский**:  
-Создает `<pre>` с цветными `<span>` для цветного ASCII-арта. Изучите CSS для настройки шрифта или фона.
-
-**English**:  
-Builds `<pre>` with colored `<span>`s for color ASCII art. Study CSS for font or background tweaks.
+1. [Program.cs](ASCIIPhotoConverter/Program.cs) и [Cli](ASCIIPhotoConverter/Cli) принимают параметры обоих режимов и собирают [ConversionOptions](ASCIIPhotoConverter/ConversionOptions.cs).
+   Both entry paths share the same parser and typed options.
+2. [Converter.cs](ASCIIPhotoConverter/Converter.cs) выбирает операцию и записывает результат во временный файл рядом с целевым.
+   The converter selects the operation and writes to a temporary file beside the destination.
+3. [PixelBuffer.cs](ASCIIPhotoConverter/Imaging/PixelBuffer.cs) уменьшает изображение, читает строки через `LockBits` и применяет резкость, инверсию, затем яркость и контраст. Альфа-канал сохраняется.
+   Scaling and row access precede the filters. RGB changes preserve alpha.
+4. [AsciiArt.cs](ASCIIPhotoConverter/Rendering/AsciiArt.cs) выдаёт строки символов с цветом. [Dithering.cs](ASCIIPhotoConverter/Rendering/Dithering.cs) хранит две рабочие строки для Флойда — Стейнберга. [PatternMatcher.cs](ASCIIPhotoConverter/Rendering/PatternMatcher.cs) сравнивает суммы квадратов и прекращает подсчёт, когда шаблон уже проиграл.
+   Rendering produces rows of colored symbols. Floyd–Steinberg uses two working rows. Pattern matching stops comparing a candidate once it cannot improve the best squared distance.
+5. [TextExporter.cs](ASCIIPhotoConverter/Export/TextExporter.cs) пишет TXT и HTML построчно, экранируя разметку. [PngExporter.cs](ASCIIPhotoConverter/Export/PngExporter.cs) рисует текст и портреты.
+   Text and HTML stream one row at a time. The PNG exporter draws both text and portraits.
+6. [ASCIIPhotoConverter.Tests](ASCIIPhotoConverter.Tests) содержит тесты параметров, алгоритмов и преобразования файлов.
+   The test project covers parsing, rendering and file conversions.
 
 ---
 

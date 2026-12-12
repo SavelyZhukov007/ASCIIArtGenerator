@@ -13,6 +13,9 @@ project.lock.json
 *.userosscache
 *.sln.docstates
 
+# Local FFmpeg binaries
+/ASCIIPhotoConverter/.tools/ffmpeg/
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
